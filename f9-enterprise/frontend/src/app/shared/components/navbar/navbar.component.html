@@ -1,0 +1,105 @@
+<nav class="navbar" [class.scrolled]="isScrolled()">
+  <div class="navbar__container">
+
+    <!-- Logo -->
+    <a class="navbar__logo" routerLink="/">
+      <span class="navbar__logo-icon">F9</span>
+      <span class="navbar__logo-text">Solutions</span>
+    </a>
+
+    <!-- Desktop Nav Links -->
+    <ul class="navbar__links">
+      @for (link of navLinks; track link.label) {
+        <li>
+          <a
+            class="navbar__link"
+            [routerLink]="link.path"
+            [fragment]="link.fragment"
+            (click)="scrollTo(link.fragment)"
+          >{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+
+    <!-- Desktop Auth Controls -->
+    <div class="navbar__auth">
+      @if (currentUser) {
+        <div class="navbar__user" (click)="toggleUserDropdown()" (keydown.enter)="toggleUserDropdown()" tabindex="0">
+          <div class="navbar__avatar">
+            @if (currentUser.avatarUrl) {
+              <img [src]="currentUser.avatarUrl" [alt]="currentUser.firstName" />
+            } @else {
+              <span>{{ getInitials(currentUser) }}</span>
+            }
+          </div>
+          <span class="navbar__user-name">{{ currentUser.firstName }}</span>
+          <svg class="navbar__chevron" [class.open]="userDropdownOpen()" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+
+        @if (userDropdownOpen()) {
+          <div class="navbar__dropdown" (clickOutside)="closeDropdown()">
+            <div class="navbar__dropdown-header">
+              <span class="navbar__dropdown-name">{{ currentUser.firstName }} {{ currentUser.lastName }}</span>
+              <span class="navbar__dropdown-email">{{ currentUser.email }}</span>
+              <span class="navbar__dropdown-role" [class]="'role-' + currentUser.role.toLowerCase()">{{ currentUser.role }}</span>
+            </div>
+            <div class="navbar__dropdown-divider"></div>
+            @if (isAdmin) {
+              <a class="navbar__dropdown-item" routerLink="/admin/dashboard" (click)="closeDropdown()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Dashboard
+              </a>
+            }
+            <div class="navbar__dropdown-divider"></div>
+            <button class="navbar__dropdown-item navbar__dropdown-logout" (click)="logout()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        }
+      } @else {
+        <a class="navbar__btn navbar__btn--ghost" routerLink="/auth/login">Sign In</a>
+        <a class="navbar__btn navbar__btn--primary" routerLink="/auth/register">Get Started</a>
+      }
+    </div>
+
+    <!-- Hamburger -->
+    <button class="navbar__hamburger" (click)="toggleMobileMenu()" [class.active]="mobileMenuOpen()" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  @if (mobileMenuOpen()) {
+    <div class="navbar__mobile">
+      <ul class="navbar__mobile-links">
+        @for (link of navLinks; track link.label) {
+          <li>
+            <a
+              class="navbar__mobile-link"
+              [routerLink]="link.path"
+              [fragment]="link.fragment"
+              (click)="scrollTo(link.fragment)"
+            >{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+      <div class="navbar__mobile-auth">
+        @if (currentUser) {
+          <div class="navbar__mobile-user">
+            <span class="navbar__mobile-name">{{ currentUser.firstName }} {{ currentUser.lastName }}</span>
+          </div>
+          @if (isAdmin) {
+            <a class="navbar__btn navbar__btn--ghost" routerLink="/admin/dashboard" (click)="mobileMenuOpen.set(false)">Dashboard</a>
+          }
+          <button class="navbar__btn navbar__btn--outline" (click)="logout()">Sign Out</button>
+        } @else {
+          <a class="navbar__btn navbar__btn--ghost" routerLink="/auth/login" (click)="mobileMenuOpen.set(false)">Sign In</a>
+          <a class="navbar__btn navbar__btn--primary" routerLink="/auth/register" (click)="mobileMenuOpen.set(false)">Get Started</a>
+        }
+      </div>
+    </div>
+  }
+</nav>

@@ -1,0 +1,91 @@
+<section class="portfolio">
+  <div class="portfolio__container">
+    <div class="portfolio__header">
+      <span class="portfolio__eyebrow">Our work</span>
+      <h2 class="portfolio__title">Featured Projects</h2>
+      <p class="portfolio__subtitle">
+        250+ delivered. Here's a selection of the enterprise platforms we've shipped across
+        fintech, healthcare, cloud infrastructure, and retail.
+      </p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="portfolio__tabs">
+      @for (cat of categories; track cat.value) {
+        <button
+          class="portfolio__tab"
+          [class.active]="activeCategory() === cat.value"
+          (click)="setCategory(cat.value)"
+        >{{ cat.label }}</button>
+      }
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="portfolio__grid">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="portfolio__skeleton">
+            <div class="skeleton-img"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-line skeleton-line--wide"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-line--short"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (!isLoading() && error()) {
+      <div class="portfolio__error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <p>Unable to load projects. <button (click)="loadProjects()">Try again</button></p>
+      </div>
+    }
+
+    <!-- Projects Grid -->
+    @if (!isLoading()) {
+      <div class="portfolio__grid">
+        @for (project of filteredProjects(); track project.id) {
+          <div class="portfolio__card">
+            @if (project.featured) {
+              <span class="portfolio__featured-badge">Featured</span>
+            }
+            <div class="portfolio__card-img">
+              @if (project.thumbnailUrl) {
+                <img [src]="project.thumbnailUrl" [alt]="project.title" loading="lazy" />
+              } @else {
+                <div class="portfolio__card-placeholder">
+                  <span class="portfolio__card-initials">{{ project.title[0] }}</span>
+                  <div class="portfolio__card-placeholder-bg"></div>
+                </div>
+              }
+              <div class="portfolio__card-overlay">
+                <span class="portfolio__card-category">{{ project.category }}</span>
+              </div>
+            </div>
+            <div class="portfolio__card-body">
+              <h3 class="portfolio__card-title">{{ project.title }}</h3>
+              <p class="portfolio__card-desc">{{ project.shortDescription }}</p>
+              <div class="portfolio__card-tech">
+                @for (tech of project.techStack.slice(0, 4); track tech) {
+                  <span class="portfolio__card-tag">{{ tech }}</span>
+                }
+                @if (project.techStack.length > 4) {
+                  <span class="portfolio__card-tag portfolio__card-tag--more">+{{ project.techStack.length - 4 }}</span>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (filteredProjects().length === 0) {
+        <div class="portfolio__empty">
+          <p>No projects in this category yet.</p>
+        </div>
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<section class="about">
+  <div class="about__container">
+
+    <!-- Header -->
+    <div class="about__header">
+      <span class="about__eyebrow">Who we are</span>
+      <h2 class="about__title">Built to Ship Enterprise</h2>
+      <p class="about__subtitle">
+        F9 Solutions is a globally distributed engineering firm founded in 2012.
+        We exist to close the gap between ambitious product vision and production-grade execution.
+      </p>
+    </div>
+
+    <!-- Skills + Values -->
+    <div class="about__split">
+
+      <!-- Skill Bars -->
+      <div class="about__skills">
+        <h3 class="about__section-title">Technical Expertise</h3>
+        @for (skill of skills; track skill.name) {
+          <div class="about__skill">
+            <div class="about__skill-header">
+              <span class="about__skill-name">{{ skill.name }}</span>
+              <span class="about__skill-pct">{{ skill.level }}%</span>
+            </div>
+            <div class="about__skill-track">
+              <div class="about__skill-fill" [style.width.%]="skill.level"></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Values -->
+      <div class="about__values">
+        <h3 class="about__section-title">Our Values</h3>
+        <div class="about__values-grid">
+          @for (value of values; track value.title) {
+            <div class="about__value">
+              <div class="about__value-icon" [innerHTML]="value.icon"></div>
+              <div>
+                <h4 class="about__value-title">{{ value.title }}</h4>
+                <p class="about__value-desc">{{ value.desc }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="about__timeline-wrap">
+      <h3 class="about__section-title about__section-title--center">Our Journey</h3>
+      <div class="about__timeline">
+        @for (milestone of milestones; track milestone.year) {
+          <div class="about__milestone">
+            <div class="about__milestone-year">{{ milestone.year }}</div>
+            <div class="about__milestone-dot"></div>
+            <div class="about__milestone-content">
+              <h4 class="about__milestone-title">{{ milestone.title }}</h4>
+              <p class="about__milestone-desc">{{ milestone.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,59 @@
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 13, 26, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.15s ease;
+}
+
+.loader-spinner {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #6C3CE1;
+  animation: spin 1s linear infinite;
+
+  &--delay1 {
+    inset: 10px;
+    border-top-color: #9B6DFF;
+    animation-delay: -0.3s;
+  }
+
+  &--delay2 {
+    inset: 20px;
+    border-top-color: rgba(108, 60, 225, 0.4);
+    animation-delay: -0.6s;
+  }
+}
+
+.loader-logo {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  z-index: 1;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

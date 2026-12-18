@@ -1,0 +1,33 @@
+<div class="callback">
+  <div class="callback__card">
+    <div class="callback__logo">
+      <span>F9</span>
+    </div>
+
+    @if (status() === 'loading') {
+      <div class="callback__spinner">
+        <div class="callback__ring"></div>
+        <div class="callback__ring callback__ring--2"></div>
+      </div>
+      <h2 class="callback__title">Authenticating...</h2>
+      <p class="callback__sub">Verifying your credentials and setting up your session.</p>
+    }
+
+    @if (status() === 'success') {
+      <div class="callback__success-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h2 class="callback__title">Authenticated!</h2>
+      <p class="callback__sub">Redirecting you to your dashboard...</p>
+    }
+
+    @if (status() === 'error') {
+      <div class="callback__error-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <h2 class="callback__title">Authentication Failed</h2>
+      <p class="callback__sub">{{ errorMessage() }}</p>
+      <button class="callback__retry" (click)="goToLogin()">Back to Sign In</button>
+    }
+  </div>
+</div>

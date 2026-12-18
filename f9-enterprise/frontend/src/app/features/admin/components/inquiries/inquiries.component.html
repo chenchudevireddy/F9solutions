@@ -1,0 +1,180 @@
+<div class="inquiries">
+
+  <!-- Header -->
+  <div class="inquiries__header">
+    <div>
+      <h1 class="inquiries__title">Inquiries</h1>
+      <p class="inquiries__subtitle">{{ total() }} total inquiries</p>
+    </div>
+    <div class="inquiries__search">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input
+        class="inquiries__search-input"
+        type="text"
+        placeholder="Search by name, email, company..."
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  <!-- Status Tabs -->
+  <div class="inquiries__tabs">
+    @for (tab of statusTabs; track tab.value) {
+      <button
+        class="inquiries__tab"
+        [class.inquiries__tab--active]="activeStatus() === tab.value"
+        (click)="setStatus(tab.value)"
+      >{{ tab.label }}</button>
+    }
+  </div>
+
+  <!-- Table -->
+  <div class="inquiries__card">
+    @if (isLoading()) {
+      <div class="inquiries__loading">
+        <div class="inquiries__spinner"></div>
+        <span>Loading inquiries...</span>
+      </div>
+    } @else if (filteredInquiries.length === 0) {
+      <div class="inquiries__empty">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <p>No inquiries found.</p>
+      </div>
+    } @else {
+      <div class="inquiries__table-wrap">
+        <table class="inquiries__table">
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Service</th>
+              <th>Budget</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inq of filteredInquiries; track inq.id) {
+              <tr
+                class="inquiries__row"
+                [class.inquiries__row--expanded]="expandedId() === inq.id"
+                (click)="toggleExpand(inq.id)"
+              >
+                <td>
+                  <div class="inquiries__contact">
+                    <span class="inquiries__avatar">{{ inq.name[0] }}</span>
+                    <div>
+                      <span class="inquiries__name">{{ inq.name }}</span>
+                      <span class="inquiries__email">{{ inq.email }}</span>
+                      @if (inq.company) {
+                        <span class="inquiries__company">{{ inq.company }}</span>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td><span class="inquiries__service">{{ formatServiceLabel(inq.service) }}</span></td>
+                <td class="inquiries__budget">{{ formatBudgetLabel(inq.budget) }}</td>
+                <td>
+                  <span class="badge" [class]="statusBadgeClass(inq.status)">
+                    {{ inq.status.replace('_', ' ') }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [class]="priorityBadgeClass(inq.priority)">
+                    {{ inq.priority }}
+                  </span>
+                </td>
+                <td class="inquiries__date">{{ formatDate(inq.createdAt) }}</td>
+                <td>
+                  <div class="inquiries__row-actions" (click)="$event.stopPropagation()">
+                    <!-- Status update -->
+                    <select
+                      class="inquiries__select"
+                      [value]="inq.status"
+                      (change)="updateInquiry(inq.id, { status: $any($event.target).value })"
+                    >
+                      <option value="NEW">New</option>
+                      <option value="IN_REVIEW">In Review</option>
+                      <option value="RESPONDED">Responded</option>
+                      <option value="CLOSED">Closed</option>
+                    </select>
+                    <!-- Priority update -->
+                    <select
+                      class="inquiries__select inquiries__select--priority"
+                      [value]="inq.priority"
+                      (change)="updateInquiry(inq.id, { priority: $any($event.target).value })"
+                    >
+                      <option value="LOW">Low</option>
+                      <option value="NORMAL">Normal</option>
+                      <option value="HIGH">High</option>
+                      <option value="URGENT">Urgent</option>
+                    </select>
+                    <button
+                      class="inquiries__delete-btn"
+                      (click)="confirmDelete(inq.id)"
+                      title="Delete inquiry"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Expanded Detail -->
+              @if (expandedId() === inq.id) {
+                <tr class="inquiries__detail-row" (click)="$event.stopPropagation()">
+                  <td colspan="7">
+                    <div class="inquiries__detail">
+                      <div class="inquiries__detail-grid">
+                        <div class="inquiries__detail-section">
+                          <h4 class="inquiries__detail-label">Message</h4>
+                          <p class="inquiries__detail-message">{{ inq.message }}</p>
+                        </div>
+                        @if (inq.phone) {
+                          <div class="inquiries__detail-field">
+                            <h4 class="inquiries__detail-label">Phone</h4>
+                            <p class="inquiries__detail-value">{{ inq.phone }}</p>
+                          </div>
+                        }
+                        <div class="inquiries__detail-section">
+                          <h4 class="inquiries__detail-label">Admin Notes</h4>
+                          <textarea
+                            class="inquiries__notes-input"
+                            rows="3"
+                            [value]="inq.adminNotes ?? ''"
+                            placeholder="Add internal notes..."
+                            (blur)="updateInquiry(inq.id, { adminNotes: $any($event.target).value })"
+                          ></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  @if (deleteConfirmId() !== null) {
+    <div class="inquiries__modal-overlay">
+      <div class="inquiries__modal">
+        <div class="inquiries__modal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <h3 class="inquiries__modal-title">Delete Inquiry</h3>
+        <p class="inquiries__modal-text">This action cannot be undone. The inquiry and all associated data will be permanently deleted.</p>
+        <div class="inquiries__modal-actions">
+          <button class="inquiries__modal-btn inquiries__modal-btn--cancel" (click)="cancelDelete()">Cancel</button>
+          <button class="inquiries__modal-btn inquiries__modal-btn--delete" (click)="doDelete(deleteConfirmId()!)">Delete</button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

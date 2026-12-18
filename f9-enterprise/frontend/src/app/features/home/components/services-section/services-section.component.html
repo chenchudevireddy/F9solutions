@@ -1,0 +1,31 @@
+<section class="services">
+  <div class="services__container">
+    <div class="services__header">
+      <span class="services__eyebrow">What we build</span>
+      <h2 class="services__title">Enterprise Services</h2>
+      <p class="services__subtitle">
+        End-to-end engineering capability — from strategy to deployment.
+        Every engagement is staffed by senior engineers with 8+ years average experience.
+      </p>
+    </div>
+
+    <div class="services__grid">
+      @for (service of services; track service.title) {
+        <div class="services__card" [style.--accent]="service.color">
+          <div class="services__card-icon" [innerHTML]="service.icon"></div>
+          <h3 class="services__card-title">{{ service.title }}</h3>
+          <p class="services__card-desc">{{ service.description }}</p>
+          <ul class="services__card-features">
+            @for (feature of service.features; track feature) {
+              <li class="services__card-feature">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                {{ feature }}
+              </li>
+            }
+          </ul>
+          <div class="services__card-glow"></div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,147 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">
+        {{ greeting }}, {{ currentUser?.firstName ?? 'Admin' }}
+      </h1>
+      <p class="dashboard__subtitle">Here's what's happening with your platform today.</p>
+    </div>
+    <div class="dashboard__actions">
+      <a class="dashboard__action-btn dashboard__action-btn--primary" routerLink="/admin/inquiries">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        View Inquiries
+      </a>
+      <a class="dashboard__action-btn dashboard__action-btn--outline" routerLink="/admin/projects">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Project
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  @if (stats()) {
+    <div class="dashboard__stats">
+      <div class="dashboard__stat-card">
+        <div class="dashboard__stat-icon dashboard__stat-icon--blue">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="dashboard__stat-info">
+          <span class="dashboard__stat-value">{{ stats()?.total }}</span>
+          <span class="dashboard__stat-label">Total Inquiries</span>
+        </div>
+        <span class="dashboard__stat-trend dashboard__stat-trend--up">+{{ stats()?.newThisWeek }} this week</span>
+      </div>
+
+      <div class="dashboard__stat-card">
+        <div class="dashboard__stat-icon dashboard__stat-icon--purple">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="dashboard__stat-info">
+          <span class="dashboard__stat-value">{{ stats()?.newToday }}</span>
+          <span class="dashboard__stat-label">New Today</span>
+        </div>
+        <span class="dashboard__stat-trend dashboard__stat-trend--up">Live</span>
+      </div>
+
+      <div class="dashboard__stat-card">
+        <div class="dashboard__stat-icon dashboard__stat-icon--yellow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div class="dashboard__stat-info">
+          <span class="dashboard__stat-value">{{ stats()?.inReview }}</span>
+          <span class="dashboard__stat-label">In Review</span>
+        </div>
+        <span class="dashboard__stat-trend dashboard__stat-trend--neutral">Pending response</span>
+      </div>
+
+      <div class="dashboard__stat-card">
+        <div class="dashboard__stat-icon dashboard__stat-icon--green">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="dashboard__stat-info">
+          <span class="dashboard__stat-value">{{ stats()?.responded }}</span>
+          <span class="dashboard__stat-label">Responded</span>
+        </div>
+        <span class="dashboard__stat-trend dashboard__stat-trend--up">{{ stats()?.closed }} closed</span>
+      </div>
+    </div>
+  }
+
+  <div class="dashboard__grid">
+
+    <!-- Recent Inquiries -->
+    <div class="dashboard__table-card">
+      <div class="dashboard__card-header">
+        <h3 class="dashboard__card-title">Recent Inquiries</h3>
+        <a class="dashboard__card-link" routerLink="/admin/inquiries">View all →</a>
+      </div>
+      <div class="dashboard__table-wrap">
+        <table class="dashboard__table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Service</th>
+              <th>Budget</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inq of recentInquiries(); track inq.id) {
+              <tr class="dashboard__table-row">
+                <td>
+                  <div class="dashboard__table-name">
+                    <span class="dashboard__table-avatar">{{ inq.name[0] }}</span>
+                    <div>
+                      <span class="dashboard__table-primary">{{ inq.name }}</span>
+                      <span class="dashboard__table-secondary">{{ inq.company }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dashboard__table-service">{{ inq.service | lowercase | titlecase }}</span></td>
+                <td class="dashboard__table-muted">{{ inq.budget }}</td>
+                <td>
+                  <span class="badge" [class]="statusClass(inq.status)">{{ inq.status.replace('_', ' ') }}</span>
+                </td>
+                <td class="dashboard__table-muted">{{ formatDate(inq.createdAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status Distribution (CSS-only donut) -->
+    <div class="dashboard__chart-card">
+      <div class="dashboard__card-header">
+        <h3 class="dashboard__card-title">Inquiry Status</h3>
+      </div>
+      @if (stats()) {
+        <div class="dashboard__donut">
+          <div class="dashboard__donut-visual">
+            <div class="dashboard__donut-center">
+              <span class="dashboard__donut-total">{{ stats()?.total }}</span>
+              <span class="dashboard__donut-label">Total</span>
+            </div>
+          </div>
+          <div class="dashboard__donut-legend">
+            @for (item of statusChartData; track item.label) {
+              <div class="dashboard__donut-item">
+                <div class="dashboard__donut-dot" [style.background]="item.color"></div>
+                <span class="dashboard__donut-name">{{ item.label }}</span>
+                <span class="dashboard__donut-value">{{ item.value }}</span>
+                <div class="dashboard__donut-bar">
+                  <div class="dashboard__donut-bar-fill" [style.width.%]="item.pct" [style.background]="item.color"></div>
+                </div>
+                <span class="dashboard__donut-pct">{{ item.pct }}%</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

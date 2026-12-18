@@ -1,0 +1,82 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns:
+              - "http://localhost:4200"
+              - "https://*.vercel.app"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowed-headers:
+              - "*"
+            allow-credentials: true
+            max-age: 3600
+
+      routes:
+        # Auth Service
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /api/auth/${segment}
+
+        # Contact Service
+        - id: contact-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/contact/**
+          filters:
+            - RewritePath=/api/contact/(?<segment>.*), /api/contact/${segment}
+
+        # Portfolio Service
+        - id: portfolio-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/portfolio/**
+          filters:
+            - RewritePath=/api/portfolio/(?<segment>.*), /api/portfolio/${segment}
+
+        # Public routes for portfolio (unauthenticated)
+        - id: portfolio-public
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/public/**
+          filters:
+            - RewritePath=/api/public/(?<segment>.*), /api/public/${segment}
+
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyForDevelopmentOnlyDoNotUseInProduction1234567890}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    defaults:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.f9solutions.gateway: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

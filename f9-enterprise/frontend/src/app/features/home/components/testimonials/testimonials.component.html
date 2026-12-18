@@ -1,0 +1,92 @@
+<section class="testimonials">
+  <div class="testimonials__container">
+    <div class="testimonials__header">
+      <span class="testimonials__eyebrow">Client stories</span>
+      <h2 class="testimonials__title">Trusted by Engineering Leaders</h2>
+      <p class="testimonials__subtitle">
+        Hear from CTOs and engineering directors whose platforms we've shipped.
+        Real feedback from real production systems.
+      </p>
+    </div>
+
+    <!-- Rating Summary -->
+    @if (!isLoading() && testimonials().length) {
+      <div class="testimonials__summary">
+        <div class="testimonials__rating-big">
+          <span class="testimonials__rating-num">{{ averageRating.toFixed(1) }}</span>
+          <div class="testimonials__rating-stars">
+            @for (star of getStars(5); track $index) {
+              <svg class="star star--gold" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            }
+          </div>
+          <span class="testimonials__rating-label">Average rating from {{ testimonials().length }} reviews</span>
+        </div>
+        <div class="testimonials__rating-bars">
+          @for (rc of ratingCounts; track rc.stars) {
+            <div class="testimonials__rating-row">
+              <span class="testimonials__rating-stars-label">{{ rc.stars }}★</span>
+              <div class="testimonials__rating-track">
+                <div class="testimonials__rating-fill" [style.width.%]="rc.pct"></div>
+              </div>
+              <span class="testimonials__rating-count">{{ rc.count }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Loading Skeleton -->
+    @if (isLoading()) {
+      <div class="testimonials__grid">
+        @for (i of [1,2,3]; track i) {
+          <div class="testimonials__skeleton">
+            <div class="skeleton-stars"></div>
+            <div class="skeleton-line skeleton-line--wide"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--wide"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+            <div class="skeleton-author">
+              <div class="skeleton-avatar"></div>
+              <div class="skeleton-info">
+                <div class="skeleton-line skeleton-line--med"></div>
+                <div class="skeleton-line skeleton-line--short"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Testimonials Grid -->
+    @if (!isLoading()) {
+      <div class="testimonials__grid">
+        @for (t of testimonials(); track t.id) {
+          <div class="testimonials__card" [class.testimonials__card--featured]="t.rating === 5">
+            <div class="testimonials__card-stars">
+              @for (star of getStars(t.rating); track $index) {
+                <svg class="star" [class.star--gold]="star" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              }
+            </div>
+            <blockquote class="testimonials__card-content">{{ t.content }}</blockquote>
+            <div class="testimonials__card-author">
+              <div class="testimonials__card-avatar">
+                @if (t.clientAvatarUrl) {
+                  <img [src]="t.clientAvatarUrl" [alt]="t.clientName" />
+                } @else {
+                  <span>{{ t.clientName[0] }}</span>
+                }
+              </div>
+              <div class="testimonials__card-info">
+                <span class="testimonials__card-name">{{ t.clientName }}</span>
+                <span class="testimonials__card-title">{{ t.clientTitle }}, {{ t.clientCompany }}</span>
+              </div>
+            </div>
+            @if (t.rating === 5) {
+              <div class="testimonials__card-glow"></div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
